@@ -165,6 +165,11 @@ def main(args: Args) -> None:
             # if args.deepmimic:
                 # wandb.log(prefix_dict("eval", eval_env.env.get_deepmimic_rews()), step=i)
             f1 = eval_env.env.get_musical_metrics()["f1"]
+
+            # Log evaluation F1 to TensorBoard
+            model.logger.record("eval/f1", f1)
+            model.logger.dump(step=model.num_timesteps)
+
             if f1 > best_f1:
                 print("best_f1:{}->{}".format(best_f1, eval_env.env.get_musical_metrics()["f1"]))
                 best_f1 = eval_env.env.get_musical_metrics()["f1"]
