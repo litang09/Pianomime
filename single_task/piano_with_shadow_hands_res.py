@@ -385,8 +385,7 @@ class PianoWithShadowHandsResidual(base.PianoTask):
             margin=(_FINGER_CLOSE_ENOUGH_TO_KEY * 10),
             sigmoid="gaussian",
         )
-        # return float(np.mean(rews))
-        return 0.0
+        return float(np.mean(rews))
 
     def _update_goal_state(self) -> None:
         # Observable callables get called after `after_step` but before

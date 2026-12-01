@@ -9,7 +9,6 @@ WANDB_DIR=/tmp/robopianist/ MUJOCO_GL=egl XLA_PYTHON_CLIENT_PREALLOCATE=false CU
     --gravity-compensation \
     --control-timestep 0.05 \
     --n-steps-lookahead 0 \
-    --disable_fingering_reward \
     --disable_hand_collisions \
     --disable_forearm_reward \
     --tqdm-bar \
@@ -27,5 +26,4 @@ WANDB_DIR=/tmp/robopianist/ MUJOCO_GL=egl XLA_PYTHON_CLIENT_PREALLOCATE=false CU
     --use-note-trajectory \
     --total-iters 1000 \
     --residual-factor 0.03 \
-    --deepmimic \
     
