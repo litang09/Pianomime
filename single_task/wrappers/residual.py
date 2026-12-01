@@ -27,7 +27,6 @@ class ResidualWrapper(EnvironmentWrapper):
         rsi: bool = False,
         enable_ik: bool = True,
         external_demo: bool = False,
-        smoothness_coef: float = 0.0,
     ) -> None:
         super().__init__(environment)
         self._demonstrations_lh = demonstrations_lh
@@ -59,11 +58,6 @@ class ResidualWrapper(EnvironmentWrapper):
         self._external_demo = external_demo
         self.current_demo_lh = None
         self.current_demo_rh = None
-
-        # 用于修改reward对residual action的变化进行惩罚
-        self._previous_residual = None
-        self._smoothness_penalty = 0.0
-        self._smoothness_coef = smoothness_coef
 
     def observation_spec(self):
         return self._observation_spec
@@ -171,17 +165,6 @@ class ResidualWrapper(EnvironmentWrapper):
         return action
 
     def step(self, action) -> dm_env.TimeStep:
-        residual = action[:-1].copy()
-        
-        # Calculate residual smoothness penalty.
-        if self._previous_residual is None:
-            self._smoothness_penalty = 0.0
-        else:
-            diff = residual - self._previous_residual
-            self._smoothness_penalty = np.mean(diff ** 2)
-        
-        self._previous_residual = residual.copy()
-
         if self._enable_ik:
             action_hand = action[:-1] + self._prior_action # Apply residual
         else:
@@ -191,12 +174,6 @@ class ResidualWrapper(EnvironmentWrapper):
         # Merge action_sustain into action_hand 
         action = np.append(action_hand, action_sustain)
         timestep = self._environment.step(action)
-
-        # Apply smoothness penalty only during training.
-        if self._smoothness_coef > 0 and timestep.reward is not None:
-            reward = timestep.reward - self._smoothness_coef * self._smoothness_penalty
-            timestep = timestep._replace(reward=reward)
-
         self._reference_frame_idx = int(min(self._reference_frame_idx+self._step_scale, self._demonstrations_length-1))
         return self._add_demo_observation(self._add_prior_action_observation(timestep))
     
@@ -204,9 +181,6 @@ class ResidualWrapper(EnvironmentWrapper):
         return self.non_residual_action
 
     def reset(self) -> dm_env.TimeStep:
-        self._previous_residual = None
-        self._smoothness_penalty = 0.0
-        
         timestep = self._environment.reset()
         self._mimic_reward = 0
         if self._rsi:

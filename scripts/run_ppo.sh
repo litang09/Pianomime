@@ -18,14 +18,14 @@ WANDB_DIR=/tmp/robopianist/ MUJOCO_GL=egl XLA_PYTHON_CLIENT_PREALLOCATE=false CU
     --midi-start-from 0 \
     --residual-action \
     --frame-stack 4 \
-    --num-envs 16 \
+    --num-envs 1 \
     --initial-lr 3e-4 \
     --lr-decay-rate 0.999 \
     --n-steps 512 \
-    --mimic-task "Adieu_5" \
-    --environment-name "Adieu_5" \
+    --mimic-task "Petrunko_3" \
+    --environment-name "Petrunko_3" \
     --use-note-trajectory \
-    --total-iters 1000 \
+    --total-iters 2000 \
     --residual-factor 0.03 \
     --deepmimic \
     

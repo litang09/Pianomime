@@ -14,8 +14,8 @@ import lr_scheduler
 
 import os
 
-# import orbax.checkpoint
-# from flax.training import orbax_utils
+import orbax.checkpoint
+from flax.training import orbax_utils
 
 import dm_env_wrappers as wrappers
 
@@ -28,8 +28,6 @@ from mujoco_utils import composer_utils
 import gymnasium as gym
 import pickle
 from stable_baselines3.common.utils import set_random_seed
-
-import inspect
 
 def get_env_no_residual(args, record_dir: Optional[Path] = None):
     left_hand_action_list = np.load(
@@ -180,7 +178,6 @@ def get_env(args, record_dir: Optional[Path] = None):
             demonstrations_rh=right_hand_action_list,
             demo_ctrl_timestep=0.05,
             rsi=args.rsi,
-            smoothness_coef=0.1 if record_dir is None else 0.0,
         )
     if record_dir is not None:
         env = robopianist_wrappers.PianoSoundVideoWrapper(
